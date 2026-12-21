@@ -1,8 +1,10 @@
 # Checklist: fs-format-gltf-draco
 
-- [ ] The model format trait in the format family (first step; nothing to implement before it exists).
-- [ ] Decode Draco glTF to plain glTF bytes with the draco-core / draco-gltf crates (Apache-2.0, pure Rust); check a wasm32 build.
-- [ ] Prune the stale Draco accessors without a bufferView that draco-gltf leaves behind (upstream finding; keep the pass in this package, never fork the crate).
-- [ ] Limits as data: vertices, texture size, decoder budget (read the crate's own ceilings first).
+- [ ] The thin trait wrapper: `Format::convert_content(ByteSource, ByteSink, limits)` plus `FormatSpec.reads_features` (additive in fs-kernel-interfaces 0.8.1, C6; decided by both advisors 22.12.); the core functions below do not change.
+- [x] 22.12. Decode Draco glTF to plain glTF bytes with draco-core / draco-gltf (`to_plain_gltf`); `cargo check --lib --target wasm32-unknown-unknown` is green; the user's 3.6 MB model gives 10.9 MB plain, renders in fs-lib-scene-bevy.
+- [x] 22.12. Prune the stale Draco accessors without a bufferView that draco-gltf leaves behind (upstream finding; keep the pass in this package, never fork the crate).
+- [ ] Limits as data: `Limits` (points, faces, decoded bytes, input, output, ratio <= 32 by default, floor 64) are parameters with code floors; open: texture bytes and a time limit, and the settings profile that supplies the values.
 - [ ] The catalog entry that names this package as the owner of the extension.
-- [ ] Conformance kit rows: a small hand-built Draco model decodes to plain glTF with no required extension left.
+- [x] 22.12. Rows: a Draco-encoded quad decodes to plain glTF with no required extension and 4 vertices; plain stays as is; no glTF refused; unknown required extension refused by name; each bound refuses and names itself; a profile cannot raise a bound above the floor (tests/convert.rs).
+- [ ] Fuzz/corpus run on malformed Draco before the package is offered to people (advisor 1).
+- [ ] Upstream text for draco-gltf: the writer leaves accessors without a bufferView after `write_primitive` (we deliver the text, we do not post it).
