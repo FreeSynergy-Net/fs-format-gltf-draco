@@ -69,14 +69,14 @@ fn draco_quad() -> Vec<u8> {
 #[test]
 fn a_draco_model_comes_out_plain_with_the_same_vertices() {
     let draco = draco_quad();
-    let measured = measure(&draco).expect("measures");
+    let measured = measure(&draco, &Limits::default()).expect("measures");
     assert_eq!(
         measured.required,
         vec!["KHR_draco_mesh_compression".to_string()],
         "the encoder made a required Draco stream"
     );
     let plain = to_plain_gltf(&draco, &Limits::default()).expect("converts");
-    let after = measure(&plain).expect("measures");
+    let after = measure(&plain, &Limits::default()).expect("measures");
     assert!(
         after.required.is_empty(),
         "no extension is required any more: {after:?}"
@@ -159,5 +159,14 @@ fn a_profile_cannot_raise_a_bound_above_the_floor() {
     assert_eq!(
         greedy.within_floor().max_ratio,
         fs_format_gltf_draco::Floor::RATIO
+    );
+}
+
+#[test]
+fn the_running_total_of_decoded_bytes_stops_the_loop() {
+    let tight = Limits::default().with_max_total_decoded_bytes(1);
+    assert_eq!(
+        to_plain_gltf(&draco_quad(), &tight).unwrap_err(),
+        Error::TooLarge("decoded geometry in total")
     );
 }

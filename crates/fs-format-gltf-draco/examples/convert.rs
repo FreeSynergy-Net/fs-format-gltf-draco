@@ -8,7 +8,10 @@ fn main() {
         std::process::exit(2);
     };
     let bytes = std::fs::read(&input).expect("the input reads");
-    println!("requires: {:?}", measure(&bytes).map(|m| m.required));
+    println!(
+        "requires: {:?}",
+        measure(&bytes, &Limits::default()).map(|m| m.required)
+    );
     match to_plain_gltf(&bytes, &Limits::default()) {
         Ok(plain) => {
             std::fs::write(&output, &plain).expect("the output writes");

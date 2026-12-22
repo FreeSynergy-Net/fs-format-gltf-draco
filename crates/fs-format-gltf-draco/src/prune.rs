@@ -3,8 +3,8 @@
 
 use serde_json::Value;
 
-use crate::Error;
 use crate::measure::split;
+use crate::{Error, Limits};
 
 fn renumber(value: &mut Value, map: &[Option<u64>]) -> Result<(), Error> {
     let Some(old) = value.as_u64() else {
@@ -26,8 +26,8 @@ fn each<'a>(doc: &'a mut Value, key: &str) -> impl Iterator<Item = &'a mut Value
 }
 
 /// The glTF binary without its empty accessors.
-pub(crate) fn prune_empty_accessors(glb: &[u8]) -> Result<Vec<u8>, Error> {
-    let (mut doc, rest) = split(glb)?;
+pub(crate) fn prune_empty_accessors(glb: &[u8], limits: &Limits) -> Result<Vec<u8>, Error> {
+    let (mut doc, rest) = split(glb, limits)?;
     let accessors = doc
         .get("accessors")
         .and_then(Value::as_array)
