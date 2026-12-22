@@ -26,7 +26,9 @@ pub(crate) fn split(glb: &[u8]) -> Result<(serde_json::Value, &[u8]), Error> {
     if glb.get(16..20) != Some(0x4E4F_534Au32.to_le_bytes().as_slice()) {
         return Err(Error::NotGltfBinary);
     }
-    let json = glb.get(20..20usize.saturating_add(len)).ok_or(Error::NotGltfBinary)?;
+    let json = glb
+        .get(20..20usize.saturating_add(len))
+        .ok_or(Error::NotGltfBinary)?;
     let doc = serde_json::from_slice(json).map_err(|e| Error::Broken(e.to_string()))?;
     Ok((doc, &glb[20 + len..]))
 }
@@ -34,7 +36,11 @@ pub(crate) fn split(glb: &[u8]) -> Result<(serde_json::Value, &[u8]), Error> {
 fn names(doc: &serde_json::Value, key: &str) -> Vec<String> {
     doc.get(key)
         .and_then(serde_json::Value::as_array)
-        .map(|list| list.iter().filter_map(|v| v.as_str().map(str::to_owned)).collect())
+        .map(|list| {
+            list.iter()
+                .filter_map(|v| v.as_str().map(str::to_owned))
+                .collect()
+        })
         .unwrap_or_default()
 }
 

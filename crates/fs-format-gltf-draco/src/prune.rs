@@ -7,7 +7,9 @@ use crate::Error;
 use crate::measure::split;
 
 fn renumber(value: &mut Value, map: &[Option<u64>]) -> Result<(), Error> {
-    let Some(old) = value.as_u64() else { return Ok(()) };
+    let Some(old) = value.as_u64() else {
+        return Ok(());
+    };
     let new = usize::try_from(old)
         .ok()
         .and_then(|i| map.get(i).copied().flatten())
@@ -17,13 +19,20 @@ fn renumber(value: &mut Value, map: &[Option<u64>]) -> Result<(), Error> {
 }
 
 fn each<'a>(doc: &'a mut Value, key: &str) -> impl Iterator<Item = &'a mut Value> {
-    doc.get_mut(key).and_then(Value::as_array_mut).into_iter().flatten()
+    doc.get_mut(key)
+        .and_then(Value::as_array_mut)
+        .into_iter()
+        .flatten()
 }
 
 /// The glTF binary without its empty accessors.
 pub(crate) fn prune_empty_accessors(glb: &[u8]) -> Result<Vec<u8>, Error> {
     let (mut doc, rest) = split(glb)?;
-    let accessors = doc.get("accessors").and_then(Value::as_array).cloned().unwrap_or_default();
+    let accessors = doc
+        .get("accessors")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
     let keep: Vec<bool> = accessors
         .iter()
         .map(|a| a.get("bufferView").is_some() || a.get("sparse").is_some())
@@ -43,7 +52,12 @@ pub(crate) fn prune_empty_accessors(glb: &[u8]) -> Result<Vec<u8>, Error> {
             if let Some(i) = prim.get_mut("indices") {
                 renumber(i, &map)?;
             }
-            for (_, v) in prim.get_mut("attributes").and_then(Value::as_object_mut).into_iter().flatten() {
+            for (_, v) in prim
+                .get_mut("attributes")
+                .and_then(Value::as_object_mut)
+                .into_iter()
+                .flatten()
+            {
                 renumber(v, &map)?;
             }
             for target in each(prim, "targets") {
@@ -67,7 +81,12 @@ pub(crate) fn prune_empty_accessors(glb: &[u8]) -> Result<Vec<u8>, Error> {
             }
         }
     }
-    let kept: Vec<Value> = accessors.into_iter().zip(&keep).filter(|(_, k)| **k).map(|(a, _)| a).collect();
+    let kept: Vec<Value> = accessors
+        .into_iter()
+        .zip(&keep)
+        .filter(|(_, k)| **k)
+        .map(|(a, _)| a)
+        .collect();
     doc["accessors"] = Value::Array(kept);
     let mut json = serde_json::to_vec(&doc).map_err(|e| Error::Broken(e.to_string()))?;
     while json.len() % 4 != 0 {
