@@ -8,5 +8,5 @@
 - [x] 22.12. Rows: a Draco-encoded quad decodes to plain glTF with no required extension and 4 vertices; plain stays as is; no glTF refused; unknown required extension refused by name; each bound refuses and names itself; a profile cannot raise a bound above the floor (tests/convert.rs).
 - [ ] Fuzz/corpus run on malformed Draco before the package is offered to people (advisor 1).
 - [ ] Upstream text for draco-gltf: the writer leaves accessors without a bufferView after `write_primitive` (we deliver the text, we do not post it).
-- [ ] 22.12. CI for this repo: it has no `.github` yet (the branch `unreviewed/core-c8-r3` had no runs at all). Add the callers `check.yml` and `windows.yml` from fs-tool-release (`examples/callers/`, pinned by sha) before the first review row; Windows always on (CLAUDE.md §4), the decoder builds there.
+- [x] 22.12. CI callers `check.yml` and `windows.yml` added from fs-tool-release `examples/callers` pinned by sha 00c7d0c9 (branch c8/body-r5); open: the first CI result.
 - [ ] 22.12. Security row from BOTH advisors before any release: the decoder reads untrusted model bytes (CLAUDE.md §4 hard limit 2 scope: lightly tested working version until V1). Also the registry line in fs-crates `allowed-sources.txt` for the first tag.
