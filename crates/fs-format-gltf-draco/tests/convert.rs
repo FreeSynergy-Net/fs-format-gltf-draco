@@ -15,16 +15,18 @@ fn quad() -> Vec<u8> {
         [1.0, 1.0, 0.0],
         [-1.0, 1.0, 0.0],
     ] {
-        p.iter().for_each(|v| bin.extend(v.to_le_bytes()));
+        for v in p {
+            bin.extend(v.to_le_bytes());
+        }
     }
     for _ in 0..4 {
-        [0.0f32, 0.0, 1.0]
-            .iter()
-            .for_each(|v| bin.extend(v.to_le_bytes()));
+        for v in [0.0f32, 0.0, 1.0] {
+            bin.extend(v.to_le_bytes());
+        }
     }
-    [0u16, 1, 2, 0, 2, 3]
-        .iter()
-        .for_each(|v| bin.extend(v.to_le_bytes()));
+    for v in [0u16, 1, 2, 0, 2, 3] {
+        bin.extend(v.to_le_bytes());
+    }
     let json = r#"{"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[{"attributes":{"POSITION":0,"NORMAL":1},"indices":2}]}],"accessors":[{"bufferView":0,"componentType":5126,"count":4,"type":"VEC3","min":[-1,-1,0],"max":[1,1,0]},{"bufferView":1,"componentType":5126,"count":4,"type":"VEC3"},{"bufferView":2,"componentType":5123,"count":6,"type":"SCALAR"}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":48,"target":34962},{"buffer":0,"byteOffset":48,"byteLength":48,"target":34962},{"buffer":0,"byteOffset":96,"byteLength":12,"target":34963}],"buffers":[{"byteLength":108}]}"#;
     let mut json = json.as_bytes().to_vec();
     while !json.len().is_multiple_of(4) {
